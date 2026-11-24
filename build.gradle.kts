@@ -1,5 +1,6 @@
 plugins {
     id("java")
+    id("org.graalvm.buildtools.native") version "1.1.18"
 }
 
 group = "jku.stojanovic"
@@ -14,6 +15,17 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+graalvmNative {
+    binaries {
+        named("main") {
+            imageName.set("my-application")
+            mainClass.set("application.Main")
+            buildArgs.add("--no-fallback")
+        }
+    }
+}
+
 
 tasks.test {
     useJUnitPlatform()
