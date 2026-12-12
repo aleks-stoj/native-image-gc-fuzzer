@@ -1,28 +1,44 @@
 package serialization;
 
-import nativeevents.*;
+import com.oracle.svm.core.os.RawFileOperationSupport;
 import org.graalvm.nativeimage.UnmanagedMemory;
 import org.graalvm.word.Pointer;
+import org.graalvm.word.WordFactory;
 
-import java.io.DataInputStream;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 public class EventDeserializer {
     public void deserializeEvents(String filename) throws IOException {
-        int fileSize = (int) Files.size(Path.of(filename));
-        Pointer memory = UnmanagedMemory.malloc(fileSize);
-        try(DataInputStream in = new DataInputStream(new FileInputStream(filename))) {
-            for(int offset = 0; offset < fileSize; offset += Integer.BYTES) {
-                memory.writeInt(offset, in.readInt());
+        RawFileOperationSupport rawFileOperationSupport = RawFileOperationSupport.nativeByteOrder();
+        RawFileOperationSupport.RawFileDescriptor rawFileDescriptor = rawFileOperationSupport.open(filename, RawFileOperationSupport.FileAccessMode.READ);
+
+        if(!rawFileOperationSupport.isValid(rawFileDescriptor)) {
+            throw new IOException("Could not open file " + filename);
+        }
+
+        try {
+            long fileSize = rawFileOperationSupport.size(rawFileDescriptor);
+            Pointer memory = UnmanagedMemory.malloc(Math.toIntExact(fileSize));
+
+            try{
+                for(int offset = 0; offset < fileSize; offset += Integer.BYTES) {
+                    long readBytes = rawFileOperationSupport.read(rawFileDescriptor, memory.add(offset),
+                            WordFactory.unsigned(fileSize - offset));
+
+                    if(readBytes < 0) {
+                        throw new IOException("File read operation was unsuccessful");
+                    }
+                }
+                printEvents(memory, Math.toIntExact(fileSize));
             }
-            printEvents(memory, fileSize);
+            finally {
+                UnmanagedMemory.free(memory);
+            }
         }
         finally {
-            UnmanagedMemory.free(memory);
+            rawFileOperationSupport.close(rawFileDescriptor);
         }
+
         System.out.println("Event(s) deserialized!");
     }
 
