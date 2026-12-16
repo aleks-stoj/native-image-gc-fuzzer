@@ -31,7 +31,7 @@ public class EventGenerator {
     private GCEvent generateAllocatedObject() {
         int id = nextObjectId++;
         allocatedObjects.add(id);
-        return new AllocateObject(id, 0);
+        return new AllocateObject(id);
     }
 
     private GCEvent generateAllocatedArray() {

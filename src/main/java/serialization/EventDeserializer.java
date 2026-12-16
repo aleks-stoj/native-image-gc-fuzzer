@@ -46,16 +46,17 @@ public class EventDeserializer {
         int offset = 0;
 
         while (offset < fileSize) {
-            int eventId = memory.readInt(offset);
+            int eventId = Integer.reverseBytes(memory.readInt(offset));
 
             switch (eventId) {
                 case 1 -> {
-                    System.out.println("AllocateObject[objectId=" + memory.readInt(offset + 4) + "]");
+                    System.out.println("AllocateObject[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
                 case 2 -> {
-                    System.out.println("AllocateArray[objectId=" + memory.readInt(offset + 4) + ", arrayLength=" + memory.readInt(offset + 8) + "]");
+                    System.out.println("AllocateArray[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4))
+                            + ", arrayLength=" + Integer.reverseBytes(memory.readInt(offset + 8)) + "]");
                     offset += 12;
                 }
 
@@ -65,22 +66,26 @@ public class EventDeserializer {
                 }
 
                 case 4 -> {
-                    System.out.println("AddGCRoot[objectId=" + memory.readInt(offset + 4) + "]");
+                    System.out.println("AddGCRoot[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
                 case 5 -> {
-                    System.out.println("RemoveGCRoot[objectId=" + memory.readInt(offset + 4) + "]");
+                    System.out.println("RemoveGCRoot[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
                 case 6 -> {
-                    System.out.println("WriteFieldReference[sourceId=" + memory.readInt(offset + 4) + ", fieldIndex=" + memory.readInt(offset + 8) + ", targetId=" + memory.readInt(offset + 12) + "]");
+                    System.out.println("WriteFieldReference[sourceId=" + Integer.reverseBytes(memory.readInt(offset + 4)) +
+                            ", fieldIndex=" + Integer.reverseBytes(memory.readInt(offset + 8)) +
+                            ", targetId=" + Integer.reverseBytes(memory.readInt(offset + 12)) + "]");
                     offset += 16;
                 }
 
                 case 7 -> {
-                    System.out.println("WriteArrayReference[arrayId=" + memory.readInt(offset + 4) + ", arrayIndex=" + memory.readInt(offset + 8) + ", targetId=" + memory.readInt(offset + 12) + "]");
+                    System.out.println("WriteArrayReference[arrayId=" + Integer.reverseBytes(memory.readInt(offset + 4)) +
+                            ", arrayIndex=" + Integer.reverseBytes(memory.readInt(offset + 8)) +
+                            ", targetId=" + Integer.reverseBytes(memory.readInt(offset + 12)) + "]");
                     offset += 16;
                 }
 
