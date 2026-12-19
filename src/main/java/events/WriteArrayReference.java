@@ -6,7 +6,7 @@ import java.io.IOException;
 public record WriteArrayReference(int arrayId, int arrayIndex, int targetId) implements GCEvent {
     @Override
     public int eventId() {
-        return 7;
+        return Event.WRITE_ARRAY_REFERENCE.ordinal();
     }
 
     @Override

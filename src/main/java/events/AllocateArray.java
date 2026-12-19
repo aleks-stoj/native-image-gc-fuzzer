@@ -6,11 +6,13 @@ import java.io.IOException;
 public record AllocateArray(int objectId, int arrayLength) implements GCEvent {
     @Override
     public int eventId() {
-        return 2;
+        return Event.ALLOCATE_ARRAY.ordinal();
     }
 
     @Override
     public void writeEvent(DataOutput out) throws IOException {
         out.writeInt(eventId());
+        out.writeInt(objectId());
+        out.writeInt(arrayLength());
     }
 }

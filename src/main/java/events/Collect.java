@@ -6,7 +6,7 @@ import java.io.IOException;
 public record Collect() implements GCEvent {
     @Override
     public int eventId() {
-        return 3;
+        return Event.COLLECT.ordinal();
     }
 
     @Override

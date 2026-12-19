@@ -1,0 +1,11 @@
+package events;
+
+public enum Event {
+    ALLOCATE_OBJECT,
+    ALLOCATE_ARRAY,
+    COLLECT,
+    ADD_GC_ROOT,
+    REMOVE_GC_ROOT,
+    WRITE_FIELD_REFERENCE,
+    WRITE_ARRAY_REFERENCE
+}

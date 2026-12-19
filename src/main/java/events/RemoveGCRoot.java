@@ -6,7 +6,7 @@ import java.io.IOException;
 public record RemoveGCRoot(int objectId) implements GCEvent {
     @Override
     public int eventId() {
-        return 5;
+        return Event.REMOVE_GC_ROOT.ordinal();
     }
 
     @Override

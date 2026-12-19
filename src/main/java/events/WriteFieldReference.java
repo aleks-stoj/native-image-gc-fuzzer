@@ -6,7 +6,7 @@ import java.io.IOException;
 public record WriteFieldReference(int sourceId, int fieldIndex, int targetId) implements GCEvent{
     @Override
     public int eventId() {
-        return 6;
+        return Event.WRITE_FIELD_REFERENCE.ordinal();
     }
 
     @Override

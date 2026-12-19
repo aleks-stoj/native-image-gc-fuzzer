@@ -6,7 +6,7 @@ import java.io.IOException;
 public record AllocateObject(int objectId) implements GCEvent {
     @Override
     public int eventId() {
-        return 1;
+        return Event.ALLOCATE_OBJECT.ordinal();
     }
 
     @Override
