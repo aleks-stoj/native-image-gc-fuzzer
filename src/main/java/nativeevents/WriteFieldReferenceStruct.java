@@ -2,13 +2,9 @@ package nativeevents;
 
 import org.graalvm.nativeimage.c.struct.RawField;
 import org.graalvm.nativeimage.c.struct.RawStructure;
-import org.graalvm.word.PointerBase;
 
 @RawStructure
-public interface WriteFieldReferenceStruct extends PointerBase {
-    @RawField
-    int getEventId();
-
+public interface WriteFieldReferenceStruct extends GCEventStruct {
     @RawField
     int getSourceId();
 
@@ -17,9 +13,6 @@ public interface WriteFieldReferenceStruct extends PointerBase {
 
     @RawField
     int getTargetId();
-
-    @RawField
-    void setEventId(int eventId);
 
     @RawField
     void setSourceId(int sourceId);

@@ -5,7 +5,7 @@ import org.graalvm.nativeimage.c.struct.RawStructure;
 import org.graalvm.word.PointerBase;
 
 @RawStructure
-public interface NativeGCEvent extends PointerBase {
+public interface GCEventStruct extends PointerBase {
     @RawField
     int getEventId();
 
