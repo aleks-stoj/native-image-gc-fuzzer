@@ -1,6 +1,7 @@
 package serialization;
 
 import com.oracle.svm.core.os.RawFileOperationSupport;
+import events.Event;
 import org.graalvm.nativeimage.UnmanagedMemory;
 import org.graalvm.word.Pointer;
 import org.graalvm.word.WordFactory;
@@ -47,42 +48,43 @@ public class EventDeserializer {
 
         while (offset < fileSize) {
             int eventId = Integer.reverseBytes(memory.readInt(offset));
-
-            switch (eventId) {
-                case 1 -> {
-                    System.out.println("AllocateObject[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
+            Event event = Event.values()[eventId];
+            switch (event) {
+                case ALLOCATE_OBJECT -> {
+                    //AllocateObject object = (AllocateObject) memory.toObject();
+                    System.out.println("AllocateObject[objectId=" + /*object.objectId()*/ Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
-                case 2 -> {
+                case ALLOCATE_ARRAY -> {
                     System.out.println("AllocateArray[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4))
                             + ", arrayLength=" + Integer.reverseBytes(memory.readInt(offset + 8)) + "]");
                     offset += 12;
                 }
 
-                case 3 -> {
+                case COLLECT -> {
                     System.out.println("Collect[]");
                     offset += 4;
                 }
 
-                case 4 -> {
+                case ADD_GC_ROOT -> {
                     System.out.println("AddGCRoot[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
-                case 5 -> {
+                case REMOVE_GC_ROOT -> {
                     System.out.println("RemoveGCRoot[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
-                case 6 -> {
+                case WRITE_FIELD_REFERENCE -> {
                     System.out.println("WriteFieldReference[sourceId=" + Integer.reverseBytes(memory.readInt(offset + 4)) +
                             ", fieldIndex=" + Integer.reverseBytes(memory.readInt(offset + 8)) +
                             ", targetId=" + Integer.reverseBytes(memory.readInt(offset + 12)) + "]");
                     offset += 16;
                 }
 
-                case 7 -> {
+                case WRITE_ARRAY_REFERENCE -> {
                     System.out.println("WriteArrayReference[arrayId=" + Integer.reverseBytes(memory.readInt(offset + 4)) +
                             ", arrayIndex=" + Integer.reverseBytes(memory.readInt(offset + 8)) +
                             ", targetId=" + Integer.reverseBytes(memory.readInt(offset + 12)) + "]");
