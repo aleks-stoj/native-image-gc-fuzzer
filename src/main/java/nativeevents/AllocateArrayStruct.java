@@ -9,10 +9,16 @@ public interface AllocateArrayStruct extends GCEventStruct {
     int getObjectId();
 
     @RawField
+    int getArrayType();
+
+    @RawField
     int getArrayLength();
 
     @RawField
     void setObjectId(int objectId);
+
+    @RawField
+    void setArrayType(int arrayTypeId);
 
     @RawField
     void setArrayLength(int arrayLength);

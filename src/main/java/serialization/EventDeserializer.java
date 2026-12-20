@@ -1,13 +1,15 @@
 package serialization;
 
 import com.oracle.svm.core.os.RawFileOperationSupport;
-import events.Event;
 import events.ArrayType;
+import events.Event;
+import nativeevents.*;
 import org.graalvm.nativeimage.UnmanagedMemory;
 import org.graalvm.word.Pointer;
 import org.graalvm.word.WordFactory;
 
 import java.io.IOException;
+import java.nio.ByteOrder;
 
 public class EventDeserializer {
     public void deserializeEvents(String filename) throws IOException {
@@ -52,15 +54,16 @@ public class EventDeserializer {
             Event event = Event.values()[eventId];
             switch (event) {
                 case ALLOCATE_OBJECT -> {
-                    //AllocateObject object = (AllocateObject) memory.toObject();
-                    System.out.println("AllocateObject[objectId=" + /*object.objectId()*/ Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
+                    AllocateObjectStruct allocateObject = (AllocateObjectStruct) memory.add(offset);
+                    System.out.println("AllocateObject[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
                 case ALLOCATE_ARRAY -> {
-                    System.out.println("AllocateArray[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4))
-                            + ", arrayType=" + decodeArrayType(Integer.reverseBytes(memory.readInt(offset + 8)))
-                            + ", arrayLength=" + Integer.reverseBytes(memory.readInt(offset + 12)) + "]");
+                    AllocateArrayStruct allocateArray = (AllocateArrayStruct) memory.add(offset);
+                    System.out.println("AllocateArray[objectId=" + decodeEventField(memory.readInt(offset + 4))
+                            + ", arrayType=" + decodeArrayType(decodeEventField(memory.readInt(offset + 8)))
+                            + ", arrayLength=" + decodeEventField(offset + 12) + "]");
                     offset += 16;
                 }
 
@@ -70,26 +73,30 @@ public class EventDeserializer {
                 }
 
                 case ADD_GC_ROOT -> {
-                    System.out.println("AddGCRoot[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
+                    AddGCRootStruct addGCRoot = (AddGCRootStruct) memory.add(offset);
+                    System.out.println("AddGCRoot[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
                 case REMOVE_GC_ROOT -> {
-                    System.out.println("RemoveGCRoot[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4)) + "]");
+                    RemoveGCRootStruct removeGCRoot = (RemoveGCRootStruct) memory.add(offset);
+                    System.out.println("RemoveGCRoot[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
                     offset += 8;
                 }
 
                 case WRITE_FIELD_REFERENCE -> {
-                    System.out.println("WriteFieldReference[sourceId=" + Integer.reverseBytes(memory.readInt(offset + 4)) +
-                            ", fieldIndex=" + Integer.reverseBytes(memory.readInt(offset + 8)) +
-                            ", targetId=" + Integer.reverseBytes(memory.readInt(offset + 12)) + "]");
+                    WriteFieldReferenceStruct writeFieldReference = (WriteFieldReferenceStruct) memory.add(offset);
+                    System.out.println("WriteFieldReference[sourceId=" + decodeEventField(offset + 4) +
+                            ", fieldIndex=" + decodeEventField(memory.readInt(offset + 8)) +
+                            ", targetId=" + decodeEventField(memory.readInt(offset + 12)) + "]");
                     offset += 16;
                 }
 
                 case WRITE_ARRAY_REFERENCE -> {
-                    System.out.println("WriteArrayReference[arrayId=" + Integer.reverseBytes(memory.readInt(offset + 4)) +
-                            ", arrayIndex=" + Integer.reverseBytes(memory.readInt(offset + 8)) +
-                            ", targetId=" + Integer.reverseBytes(memory.readInt(offset + 12)) + "]");
+                    WriteArrayReferenceStruct writeArrayReference = (WriteArrayReferenceStruct) memory.add(offset);
+                    System.out.println("WriteArrayReference[arrayId=" + decodeEventField(offset + 4) +
+                            ", arrayIndex=" + decodeEventField(memory.readInt(offset + 8)) +
+                            ", targetId=" + decodeEventField(memory.readInt(offset + 12)) + "]");
                     offset += 16;
                 }
 
@@ -110,5 +117,11 @@ public class EventDeserializer {
             case ArrayType.STRING -> "String";
             default -> throw new EnumConstantNotPresentException(type.getDeclaringClass(), "Unknown array type");
         };
+    }
+
+    private int decodeEventField(int eventField) {
+        return ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN
+                ? Integer.reverseBytes(eventField)
+                : eventField;
     }
 }
