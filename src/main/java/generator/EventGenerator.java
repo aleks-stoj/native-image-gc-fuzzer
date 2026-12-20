@@ -38,9 +38,11 @@ public class EventGenerator {
 
     private GCEvent generateAllocatedArray() {
         int id = nextObjectId++;
+        int arrayTypeId = random.nextInt(0, ArrayType.values().length);
+        ArrayType arrayType = ArrayType.values()[arrayTypeId];
         int arrayLength = random.nextInt(0,Integer.MAX_VALUE);
         allocatedObjects.add(id);
-        return new AllocateArray(id, arrayLength);
+        return new AllocateArray(id, arrayType, arrayLength);
     }
 
     private GCEvent generateWriteFieldReference() {

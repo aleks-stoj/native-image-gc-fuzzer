@@ -2,6 +2,7 @@ package serialization;
 
 import com.oracle.svm.core.os.RawFileOperationSupport;
 import events.Event;
+import events.ArrayType;
 import org.graalvm.nativeimage.UnmanagedMemory;
 import org.graalvm.word.Pointer;
 import org.graalvm.word.WordFactory;
@@ -58,8 +59,9 @@ public class EventDeserializer {
 
                 case ALLOCATE_ARRAY -> {
                     System.out.println("AllocateArray[objectId=" + Integer.reverseBytes(memory.readInt(offset + 4))
-                            + ", arrayLength=" + Integer.reverseBytes(memory.readInt(offset + 8)) + "]");
-                    offset += 12;
+                            + ", arrayType=" + decodeArrayType(Integer.reverseBytes(memory.readInt(offset + 8)))
+                            + ", arrayLength=" + Integer.reverseBytes(memory.readInt(offset + 12)) + "]");
+                    offset += 16;
                 }
 
                 case COLLECT -> {
@@ -94,5 +96,19 @@ public class EventDeserializer {
                 default -> throw new IOException("Unknown Event ID: " + eventId);
             }
         }
+    }
+
+    /// Returns the name associated to the typeId defined in [ArrayType]
+    private String decodeArrayType(int typeId) {
+        ArrayType type = ArrayType.values()[typeId];
+        return switch (type) {
+            case ArrayType.OBJECT -> "Object";
+            case ArrayType.INT -> "int";
+            case ArrayType.LONG -> "long";
+            case ArrayType.FLOAT -> "float";
+            case ArrayType.DOUBLE -> "double";
+            case ArrayType.STRING -> "String";
+            default -> throw new EnumConstantNotPresentException(type.getDeclaringClass(), "Unknown array type");
+        };
     }
 }
