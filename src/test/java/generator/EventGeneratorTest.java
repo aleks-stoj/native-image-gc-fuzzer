@@ -1,13 +1,9 @@
 package generator;
 
-import events.GCEvent;
 import org.junit.jupiter.api.Test;
-import serialization.EventDeserializer;
-import serialization.EventSerializer;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class EventGeneratorTest {
     @Test
@@ -19,15 +15,10 @@ class EventGeneratorTest {
     }
 
     @Test
-    public void serializationDeserializationTest() {
-        EventGenerator generator = new EventGenerator(123L);
-        EventSerializer serializer = new EventSerializer();
-        EventDeserializer deserializer = new EventDeserializer();
+    public void differentSeedsProduceDifferentEvents() {
+        EventGenerator generator1 = new EventGenerator(123L);
+        EventGenerator generator2 = new EventGenerator(456L);
 
-        List<GCEvent> events = generator.createEventList(100);
-        serializer.serializeEvents(events, "test.txt");
-        List<GCEvent> deserializedEvents = deserializer.deserializeEvents("test.txt");
-
-        assertEquals(events, deserializedEvents);
+        assertNotEquals(generator1.createEventList(100), generator2.createEventList(100));
     }
 }

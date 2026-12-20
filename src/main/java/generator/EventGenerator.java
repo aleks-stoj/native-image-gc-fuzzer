@@ -18,12 +18,14 @@ public class EventGenerator {
     }
 
     private GCEvent generate() {
-        return switch (random.nextInt(5)) {
+        return switch (random.nextInt(7)) {
             case 0 -> generateAllocatedObject();
             case 1 -> generateAllocatedArray();
             case 2 -> generateWriteFieldReference();
             case 3 -> generateWriteArrayReference();
             case 4 -> new Collect();
+            case 5 -> generateAddGCRoot();
+            case 6 -> generateRemoveGCRoot();
             default -> throw new IllegalStateException();
         };
     }
@@ -36,20 +38,37 @@ public class EventGenerator {
 
     private GCEvent generateAllocatedArray() {
         int id = nextObjectId++;
+        int arrayLength = random.nextInt(0,Integer.MAX_VALUE);
         allocatedObjects.add(id);
-        return new AllocateArray(id, random.nextInt(100));
+        return new AllocateArray(id, arrayLength);
     }
 
     private GCEvent generateWriteFieldReference() {
-        int sourceId = 1;
-        int targetId = 2;
-        return new WriteFieldReference(sourceId, 0, targetId);
+        int sourceId = random.nextInt(0, Integer.MAX_VALUE);
+        int fieldIndex = random.nextInt(0, Integer.MAX_VALUE);
+        int targetId = random.nextInt(0, Integer.MAX_VALUE);
+        return new WriteFieldReference(sourceId, fieldIndex, targetId);
     }
 
     private GCEvent generateWriteArrayReference() {
-        int sourceId = 2;
-        int targetId = 3;
-        return new WriteArrayReference(sourceId, 0, targetId);
+        int arrayLength = random.nextInt(0, Integer.MAX_VALUE);
+
+        int sourceId = random.nextInt(0, Integer.MAX_VALUE);
+        int arrayIndex = random.nextInt(0, arrayLength);
+        int targetId = random.nextInt(0, Integer.MAX_VALUE);
+        return new WriteArrayReference(sourceId, arrayIndex, targetId);
+    }
+
+    private GCEvent generateAddGCRoot() {
+        int id = nextObjectId++;
+        allocatedObjects.add(id);
+        return new AddGCRoot(id);
+    }
+
+    private GCEvent generateRemoveGCRoot() {
+        int id = nextObjectId++;
+        allocatedObjects.add(id);
+        return new RemoveGCRoot(id);
     }
     
     public List<GCEvent> createEventList(int length) {
