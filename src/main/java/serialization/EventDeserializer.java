@@ -23,15 +23,18 @@ public class EventDeserializer {
         try {
             long fileSize = rawFileOperationSupport.size(rawFileDescriptor);
             Pointer memory = UnmanagedMemory.malloc(Math.toIntExact(fileSize));
+            long offset = 0;
 
             try{
-                for(int offset = 0; offset < fileSize; offset += Integer.BYTES) {
-                    long readBytes = rawFileOperationSupport.read(rawFileDescriptor, memory.add(offset),
+                while(offset < fileSize) {
+                    long readBytes = rawFileOperationSupport.read(rawFileDescriptor, memory.add(Math.toIntExact(offset)),
                             WordFactory.unsigned(fileSize - offset));
 
-                    if(readBytes < 0) {
+                    if(readBytes <= 0) {
                         throw new IOException("File read operation was unsuccessful");
                     }
+
+                    offset += readBytes;
                 }
                 printEvents(memory, Math.toIntExact(fileSize));
             }
