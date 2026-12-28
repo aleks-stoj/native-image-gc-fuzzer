@@ -51,11 +51,10 @@ public class EventGenerator {
     }
 
     private GCEvent generateAllocatedArray() {
-        ObjectType objectType = ObjectType.ARRAY;
         int arrayLength = random.nextInt(MAX_ARRAY_LENGTH + 1);
         ElementType elementType = ElementType.values()[random.nextInt(ElementType.values().length)];
-        int id = addRootObject(new ModelHeapObject(objectType, elementType, new Integer[arrayLength]));
-        return new AllocateArray(id, objectType, elementType, arrayLength);
+        int id = addRootObject(new ModelHeapObject(ObjectType.ARRAY, elementType, new Integer[arrayLength]));
+        return new AllocateArray(id, elementType, arrayLength);
     }
 
     private GCEvent generateWriteFieldReference() {
@@ -82,6 +81,7 @@ public class EventGenerator {
         List<Integer> reachable = getReachableIds();
         List<Integer> sources = reachable.stream() // Select sources which are arrays and have at least 1 element
                 .filter(id -> allocatedObjects.get(id).objectType() == ObjectType.ARRAY)
+                .filter(id -> allocatedObjects.get(id).elementType() == ElementType.OBJECT)
                 .filter(id -> allocatedObjects.get(id).references().length > 0)
                 .toList();
 
@@ -91,13 +91,7 @@ public class EventGenerator {
 
         int sourceId = sources.get(random.nextInt(sources.size()));
         int arrayIndex = random.nextInt(allocatedObjects.get(sourceId).references().length);
-
-        List<Integer> targets = reachable.stream() // Targets must have identical object and element types
-                .filter(id -> allocatedObjects.get(id).objectType() == allocatedObjects.get(sourceId).objectType())
-                .filter(id -> allocatedObjects.get(id).elementType() == allocatedObjects.get(sourceId).elementType())
-                .toList();
-
-        int targetId = targets.get(random.nextInt(targets.size()));
+        int targetId = reachable.get(random.nextInt(reachable.size()));
 
         allocatedObjects.get(sourceId).references()[arrayIndex] = targetId;
 
