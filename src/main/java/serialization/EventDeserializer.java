@@ -13,7 +13,7 @@ import java.nio.ByteOrder;
 
 public class EventDeserializer {
     public void deserializeEvents(String filename) throws IOException {
-        RawFileOperationSupport rawFileOperationSupport = RawFileOperationSupport.nativeByteOrder();
+        RawFileOperationSupport rawFileOperationSupport = RawFileOperationSupport.littleEndian();
         RawFileOperationSupport.RawFileDescriptor rawFileDescriptor = rawFileOperationSupport.open(filename, RawFileOperationSupport.FileAccessMode.READ);
 
         if(!rawFileOperationSupport.isValid(rawFileDescriptor)) {
@@ -66,7 +66,7 @@ public class EventDeserializer {
                     AllocateArrayStruct allocateArray = (AllocateArrayStruct) memory.add(offset);
                     System.out.println("AllocateArray[objectId=" + decodeEventField(memory.readInt(offset + 4))
                             + ", arrayType=" + decodeArrayType(decodeEventField(memory.readInt(offset + 8)))
-                            + ", arrayLength=" + decodeEventField(offset + 12) + "]");
+                            + ", arrayLength=" + decodeEventField(memory.readInt(offset + 12)) + "]");
                     offset += 16;
                 }
 
@@ -89,7 +89,7 @@ public class EventDeserializer {
 
                 case WRITE_FIELD_REFERENCE -> {
                     WriteFieldReferenceStruct writeFieldReference = (WriteFieldReferenceStruct) memory.add(offset);
-                    System.out.println("WriteFieldReference[sourceId=" + decodeEventField(offset + 4) +
+                    System.out.println("WriteFieldReference[sourceId=" + decodeEventField(memory.readInt(offset + 4)) +
                             ", fieldIndex=" + decodeEventField(memory.readInt(offset + 8)) +
                             ", targetId=" + decodeEventField(memory.readInt(offset + 12)) + "]");
                     offset += 16;
@@ -97,7 +97,7 @@ public class EventDeserializer {
 
                 case WRITE_ARRAY_REFERENCE -> {
                     WriteArrayReferenceStruct writeArrayReference = (WriteArrayReferenceStruct) memory.add(offset);
-                    System.out.println("WriteArrayReference[arrayId=" + decodeEventField(offset + 4) +
+                    System.out.println("WriteArrayReference[arrayId=" + decodeEventField(memory.readInt(offset + 4)) +
                             ", arrayIndex=" + decodeEventField(memory.readInt(offset + 8)) +
                             ", targetId=" + decodeEventField(memory.readInt(offset + 12)) + "]");
                     offset += 16;
