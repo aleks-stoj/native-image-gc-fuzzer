@@ -118,6 +118,10 @@ public class EventDeserializer {
             case ElementType.LONG -> "long";
             case ElementType.FLOAT -> "float";
             case ElementType.DOUBLE -> "double";
+            case ElementType.CHAR -> "char";
+            case ElementType.BOOLEAN -> "boolean";
+            case ElementType.BYTE -> "byte";
+            case ElementType.SHORT -> "short";
             default -> throw new EnumConstantNotPresentException(type.getDeclaringClass(), "Unknown array type");
         };
     }
