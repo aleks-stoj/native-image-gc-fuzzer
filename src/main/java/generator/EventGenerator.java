@@ -46,21 +46,23 @@ public class EventGenerator {
     }
 
     private GCEvent generateAllocatedObject() {
-        int id = addRootObject(new ModelHeapObject(ObjectType.OBJECT, new Integer[MAX_OBJECT_FIELDS]));
+        int id = addRootObject(new ModelHeapObject(ObjectType.OBJECT, null, new Integer[MAX_OBJECT_FIELDS]));
         return new AllocateObject(id);
     }
 
     private GCEvent generateAllocatedArray() {
-        ObjectType type = ObjectType.values()[random.nextInt(ObjectType.values().length)];
-        int arrayLength = random.nextInt(MAX_ARRAY_LENGTH);
-        int id = addRootObject(new ModelHeapObject(type, new Integer[arrayLength]));
-        return new AllocateArray(id, type, arrayLength);
+        ObjectType objectType = ObjectType.ARRAY;
+        int arrayLength = random.nextInt(MAX_ARRAY_LENGTH + 1);
+        ElementType elementType = ElementType.values()[random.nextInt(ElementType.values().length)];
+        int id = addRootObject(new ModelHeapObject(objectType, elementType, new Integer[arrayLength]));
+        return new AllocateArray(id, objectType, elementType, arrayLength);
     }
 
     private GCEvent generateWriteFieldReference() {
         List<Integer> reachable = getReachableIds();
         List<Integer> sources = reachable.stream()
-                .filter(id -> allocatedObjects.get(id).type() == ObjectType.OBJECT)
+                .filter(id -> allocatedObjects.get(id).objectType() == ObjectType.OBJECT)
+                .filter(id -> allocatedObjects.get(id).references().length > 0)
                 .toList();
 
         if(sources.isEmpty()) { // no sources --> generate new object
@@ -68,7 +70,7 @@ public class EventGenerator {
         }
 
         int sourceId = sources.get(random.nextInt(sources.size()));
-        int fieldIndex = random.nextInt(MAX_OBJECT_FIELDS);
+        int fieldIndex = random.nextInt(allocatedObjects.get(sourceId).references().length);
         int targetId = reachable.get(random.nextInt(reachable.size()));
 
         allocatedObjects.get(sourceId).references()[fieldIndex] = targetId;
@@ -79,7 +81,7 @@ public class EventGenerator {
     private GCEvent generateWriteArrayReference() {
         List<Integer> reachable = getReachableIds();
         List<Integer> sources = reachable.stream() // Select sources which are arrays and have at least 1 element
-                .filter(id -> allocatedObjects.get(id).type() == ObjectType.ARRAY)
+                .filter(id -> allocatedObjects.get(id).objectType() == ObjectType.ARRAY)
                 .filter(id -> allocatedObjects.get(id).references().length > 0)
                 .toList();
 
@@ -89,7 +91,13 @@ public class EventGenerator {
 
         int sourceId = sources.get(random.nextInt(sources.size()));
         int arrayIndex = random.nextInt(allocatedObjects.get(sourceId).references().length);
-        int targetId = reachable.get(random.nextInt(reachable.size()));
+
+        List<Integer> targets = reachable.stream() // Targets must have identical object and element types
+                .filter(id -> allocatedObjects.get(id).objectType() == allocatedObjects.get(sourceId).objectType())
+                .filter(id -> allocatedObjects.get(id).elementType() == allocatedObjects.get(sourceId).elementType())
+                .toList();
+
+        int targetId = targets.get(random.nextInt(targets.size()));
 
         allocatedObjects.get(sourceId).references()[arrayIndex] = targetId;
 
