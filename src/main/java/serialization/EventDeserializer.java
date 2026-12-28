@@ -1,7 +1,7 @@
 package serialization;
 
 import com.oracle.svm.core.os.RawFileOperationSupport;
-import events.ArrayType;
+import events.ObjectType;
 import events.Event;
 import nativeevents.*;
 import org.graalvm.nativeimage.UnmanagedMemory;
@@ -108,16 +108,15 @@ public class EventDeserializer {
         }
     }
 
-    /// Returns the name associated to the typeId defined in [ArrayType]
+    /// Returns the name associated to the typeId defined in [ObjectType]
     private String decodeArrayType(int typeId) {
-        ArrayType type = ArrayType.values()[typeId];
+        ObjectType type = ObjectType.values()[typeId];
         return switch (type) {
-            case ArrayType.OBJECT -> "Object";
-            case ArrayType.INT -> "int";
-            case ArrayType.LONG -> "long";
-            case ArrayType.FLOAT -> "float";
-            case ArrayType.DOUBLE -> "double";
-            case ArrayType.STRING -> "String";
+            case ObjectType.OBJECT -> "Object";
+            case ObjectType.INT -> "int";
+            case ObjectType.LONG -> "long";
+            case ObjectType.FLOAT -> "float";
+            case ObjectType.DOUBLE -> "double";
             default -> throw new EnumConstantNotPresentException(type.getDeclaringClass(), "Unknown array type");
         };
     }

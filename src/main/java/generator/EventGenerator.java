@@ -2,19 +2,34 @@ package generator;
 
 import events.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class EventGenerator {
+    // Maximum field count for objects
+    private static final int FIELDS = 3;
+    // Maximum array length
+    private static final int ARRAY_LENGTH = 5;
+
     private final Random random;
-    private final List<Integer> allocatedObjects;
+    private final Map<Integer, ModelHeapObject> allocatedObjects;
+    private final List<Integer> roots;
 
     private int nextObjectId = 0;
 
     public EventGenerator(long seed) {
         this.random = new Random(seed);
-        this.allocatedObjects = new ArrayList<>();
+        this.allocatedObjects = new HashMap<>();
+        this.roots = new ArrayList<>();
+    }
+
+    public List<GCEvent> createEventList(int length) {
+        List<GCEvent> events = new ArrayList<>();
+
+        for(int i = 0; i < length; i++) {
+            events.add(generate());
+        }
+
+        return events;
     }
 
     private GCEvent generate() {
@@ -31,55 +46,80 @@ public class EventGenerator {
     }
 
     private GCEvent generateAllocatedObject() {
-        int id = nextObjectId++;
-        allocatedObjects.add(id);
+        int id = addRootObject(new ModelHeapObject(ObjectType.OBJECT, new Integer[FIELDS]));
         return new AllocateObject(id);
     }
 
     private GCEvent generateAllocatedArray() {
-        int id = nextObjectId++;
-        int arrayTypeId = random.nextInt(0, ArrayType.values().length);
-        ArrayType arrayType = ArrayType.values()[arrayTypeId];
-        int arrayLength = random.nextInt(0,Integer.MAX_VALUE);
-        allocatedObjects.add(id);
-        return new AllocateArray(id, arrayType, arrayLength);
+        ObjectType type = ObjectType.values()[random.nextInt(ObjectType.values().length)];
+        int arrayLength = random.nextInt(0, ARRAY_LENGTH);
+        int id = addRootObject(new ModelHeapObject(type, new Integer[arrayLength]));
+        return new AllocateArray(id, type, arrayLength);
     }
 
     private GCEvent generateWriteFieldReference() {
-        int sourceId = random.nextInt(0, Integer.MAX_VALUE);
-        int fieldIndex = random.nextInt(0, Integer.MAX_VALUE);
-        int targetId = random.nextInt(0, Integer.MAX_VALUE);
+        List<Integer> reachable = getReachableIds();
+
+        int sourceId = reachable.get(random.nextInt(reachable.size()));
+        int fieldIndex = random.nextInt(FIELDS);
+        int targetId = reachable.get(random.nextInt(reachable.size()));
+
+        allocatedObjects.get(sourceId).references()[fieldIndex] = targetId;
+
         return new WriteFieldReference(sourceId, fieldIndex, targetId);
     }
 
     private GCEvent generateWriteArrayReference() {
-        int arrayLength = random.nextInt(0, Integer.MAX_VALUE);
+        List<Integer> reachable = getReachableIds();
 
-        int sourceId = random.nextInt(0, Integer.MAX_VALUE);
-        int arrayIndex = random.nextInt(0, arrayLength);
-        int targetId = random.nextInt(0, Integer.MAX_VALUE);
+        int sourceId = reachable.get(random.nextInt(reachable.size()));
+        int arrayIndex = random.nextInt(FIELDS);
+        int targetId = reachable.get(random.nextInt(reachable.size()));
+
+        allocatedObjects.get(sourceId).references()[arrayIndex] = targetId;
+
         return new WriteArrayReference(sourceId, arrayIndex, targetId);
     }
 
     private GCEvent generateAddGCRoot() {
-        int id = nextObjectId++;
-        allocatedObjects.add(id);
+        List<Integer> candidates = getReachableIds().stream()
+                .filter(id -> !roots.contains(id))
+                .toList();
+        int id = candidates.get(random.nextInt(candidates.size()));
+        roots.add(id);
         return new AddGCRoot(id);
     }
 
     private GCEvent generateRemoveGCRoot() {
-        int id = nextObjectId++;
-        allocatedObjects.add(id);
+        int id = roots.get(random.nextInt(roots.size()));
+        roots.remove(id);
         return new RemoveGCRoot(id);
     }
-    
-    public List<GCEvent> createEventList(int length) {
-        List<GCEvent> events = new ArrayList<>();
-        
-        for(int i = 0; i < length; i++) {
-            events.add(generate());
+
+    /// Adds objects to model heap.
+    /// Important for roots and reachability.
+    /// @return Object id
+    private int addRootObject(ModelHeapObject object) {
+        int id = nextObjectId++;
+        allocatedObjects.put(id, object);
+        roots.add(id);
+        return id;
+    }
+
+    /// Returns all IDs that are reachable from a root
+    /// @return List of IDs reachable by a root
+    private List<Integer> getReachableIds() {
+        Set<Integer> seen = new HashSet<>(roots);
+        List<Integer> found = new ArrayList<>(roots);
+
+        for(int i = 0; i < found.size(); i++) {
+            for(Integer child : allocatedObjects.get(found.get(i)).references()) {
+                if(child != null && !seen.contains(child)) {
+                    found.add(child);
+                }
+            }
         }
-        
-        return events;
+
+        return found;
     }
 }
