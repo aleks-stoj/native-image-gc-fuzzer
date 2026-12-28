@@ -5,10 +5,10 @@ import events.*;
 import java.util.*;
 
 public class EventGenerator {
-    // Maximum field count for objects
-    private static final int FIELDS = 3;
+    // Maximum field count for objects - how many field an object can be generated with
+    private static final int MAX_OBJECT_FIELDS = 3;
     // Maximum array length
-    private static final int ARRAY_LENGTH = 5;
+    private static final int MAX_ARRAY_LENGTH = 5;
 
     private final Random random;
     private final Map<Integer, ModelHeapObject> allocatedObjects;
@@ -46,22 +46,29 @@ public class EventGenerator {
     }
 
     private GCEvent generateAllocatedObject() {
-        int id = addRootObject(new ModelHeapObject(ObjectType.OBJECT, new Integer[FIELDS]));
+        int id = addRootObject(new ModelHeapObject(ObjectType.OBJECT, new Integer[MAX_OBJECT_FIELDS]));
         return new AllocateObject(id);
     }
 
     private GCEvent generateAllocatedArray() {
         ObjectType type = ObjectType.values()[random.nextInt(ObjectType.values().length)];
-        int arrayLength = random.nextInt(0, ARRAY_LENGTH);
+        int arrayLength = random.nextInt(MAX_ARRAY_LENGTH);
         int id = addRootObject(new ModelHeapObject(type, new Integer[arrayLength]));
         return new AllocateArray(id, type, arrayLength);
     }
 
     private GCEvent generateWriteFieldReference() {
         List<Integer> reachable = getReachableIds();
+        List<Integer> sources = reachable.stream()
+                .filter(id -> allocatedObjects.get(id).type() == ObjectType.OBJECT)
+                .toList();
 
-        int sourceId = reachable.get(random.nextInt(reachable.size()));
-        int fieldIndex = random.nextInt(FIELDS);
+        if(sources.isEmpty()) { // no sources --> generate new object
+            return generateAllocatedObject();
+        }
+
+        int sourceId = sources.get(random.nextInt(sources.size()));
+        int fieldIndex = random.nextInt(MAX_OBJECT_FIELDS);
         int targetId = reachable.get(random.nextInt(reachable.size()));
 
         allocatedObjects.get(sourceId).references()[fieldIndex] = targetId;
@@ -71,9 +78,17 @@ public class EventGenerator {
 
     private GCEvent generateWriteArrayReference() {
         List<Integer> reachable = getReachableIds();
+        List<Integer> sources = reachable.stream() // Select sources which are arrays and have at least 1 element
+                .filter(id -> allocatedObjects.get(id).type() == ObjectType.ARRAY)
+                .filter(id -> allocatedObjects.get(id).references().length > 0)
+                .toList();
 
-        int sourceId = reachable.get(random.nextInt(reachable.size()));
-        int arrayIndex = random.nextInt(FIELDS);
+        if(sources.isEmpty()) { // no sources --> generate new object
+            return generateAllocatedObject();
+        }
+
+        int sourceId = sources.get(random.nextInt(sources.size()));
+        int arrayIndex = random.nextInt(allocatedObjects.get(sourceId).references().length);
         int targetId = reachable.get(random.nextInt(reachable.size()));
 
         allocatedObjects.get(sourceId).references()[arrayIndex] = targetId;
@@ -85,17 +100,27 @@ public class EventGenerator {
         List<Integer> candidates = getReachableIds().stream()
                 .filter(id -> !roots.contains(id))
                 .toList();
+
+        if(candidates.isEmpty()) { // There are no candidates --> generate object
+            return generateAllocatedObject();
+        }
+
         int id = candidates.get(random.nextInt(candidates.size()));
         roots.add(id);
         return new AddGCRoot(id);
     }
 
     private GCEvent generateRemoveGCRoot() {
+        if(roots.isEmpty()) { // There are no roots --> generate object
+            return generateAllocatedObject();
+        }
+
         int id = roots.get(random.nextInt(roots.size()));
-        roots.remove(id);
+        roots.remove(Integer.valueOf(id));
         return new RemoveGCRoot(id);
     }
 
+    // TODO: Is separating object allocation and root generation a worthwhile goal?
     /// Adds objects to model heap.
     /// Important for roots and reachability.
     /// @return Object id
@@ -114,7 +139,7 @@ public class EventGenerator {
 
         for(int i = 0; i < found.size(); i++) {
             for(Integer child : allocatedObjects.get(found.get(i)).references()) {
-                if(child != null && !seen.contains(child)) {
+                if(child != null && seen.add(child)) {
                     found.add(child);
                 }
             }
