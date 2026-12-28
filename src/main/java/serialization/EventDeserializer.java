@@ -6,6 +6,7 @@ import events.Event;
 import events.ObjectType;
 import nativeevents.*;
 import org.graalvm.nativeimage.UnmanagedMemory;
+import org.graalvm.nativeimage.c.struct.SizeOf;
 import org.graalvm.word.Pointer;
 import org.graalvm.word.WordFactory;
 
@@ -60,7 +61,7 @@ public class EventDeserializer {
                 case ALLOCATE_OBJECT -> {
                     AllocateObjectStruct allocateObject = (AllocateObjectStruct) memory.add(offset);
                     System.out.println("AllocateObject[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
-                    offset += 8;
+                    offset += getSizeOf(event);
                 }
 
                 case ALLOCATE_ARRAY -> {
@@ -68,24 +69,24 @@ public class EventDeserializer {
                     System.out.println("AllocateArray[objectId=" + decodeEventField(memory.readInt(offset + 4))
                             + ", arrayType=" + decodeArrayType(decodeEventField(memory.readInt(offset + 8)))
                             + ", arrayLength=" + decodeEventField(memory.readInt(offset + 12)) + "]");
-                    offset += 16;
+                    offset += getSizeOf(event);
                 }
 
                 case COLLECT -> {
                     System.out.println("Collect[]");
-                    offset += 4;
+                    offset += getSizeOf(event);
                 }
 
                 case ADD_GC_ROOT -> {
                     AddGCRootStruct addGCRoot = (AddGCRootStruct) memory.add(offset);
                     System.out.println("AddGCRoot[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
-                    offset += 8;
+                    offset += getSizeOf(event);
                 }
 
                 case REMOVE_GC_ROOT -> {
                     RemoveGCRootStruct removeGCRoot = (RemoveGCRootStruct) memory.add(offset);
                     System.out.println("RemoveGCRoot[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
-                    offset += 8;
+                    offset += getSizeOf(event);
                 }
 
                 case WRITE_FIELD_REFERENCE -> {
@@ -93,7 +94,7 @@ public class EventDeserializer {
                     System.out.println("WriteFieldReference[sourceId=" + decodeEventField(memory.readInt(offset + 4)) +
                             ", fieldIndex=" + decodeEventField(memory.readInt(offset + 8)) +
                             ", targetId=" + decodeEventField(memory.readInt(offset + 12)) + "]");
-                    offset += 16;
+                    offset += getSizeOf(event);
                 }
 
                 case WRITE_ARRAY_REFERENCE -> {
@@ -101,7 +102,7 @@ public class EventDeserializer {
                     System.out.println("WriteArrayReference[arrayId=" + decodeEventField(memory.readInt(offset + 4)) +
                             ", arrayIndex=" + decodeEventField(memory.readInt(offset + 8)) +
                             ", targetId=" + decodeEventField(memory.readInt(offset + 12)) + "]");
-                    offset += 16;
+                    offset += getSizeOf(event);
                 }
 
                 default -> throw new IOException("Unknown Event ID: " + eventId);
@@ -122,13 +123,28 @@ public class EventDeserializer {
             case ElementType.BOOLEAN -> "boolean";
             case ElementType.BYTE -> "byte";
             case ElementType.SHORT -> "short";
-            default -> throw new EnumConstantNotPresentException(type.getDeclaringClass(), "Unknown array type");
         };
     }
 
+    /// Reverses bytes if endianness necessitates it
     private int decodeEventField(int eventField) {
         return ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN
                 ? Integer.reverseBytes(eventField)
                 : eventField;
+    }
+
+    /// Returns size of Event RawStruct
+    /// @param event Garbage Collector event
+    /// @return Size of Event RawStruct in Native Image
+    private int getSizeOf(Event event) {
+        return switch (event) {
+            case ALLOCATE_OBJECT -> SizeOf.get(AllocateObjectStruct.class);
+            case ALLOCATE_ARRAY -> SizeOf.get(AllocateArrayStruct.class);
+            case COLLECT -> SizeOf.get(CollectStruct.class);
+            case ADD_GC_ROOT -> SizeOf.get(AddGCRootStruct.class);
+            case REMOVE_GC_ROOT -> SizeOf.get(RemoveGCRootStruct.class);
+            case WRITE_FIELD_REFERENCE -> SizeOf.get(WriteFieldReferenceStruct.class);
+            case WRITE_ARRAY_REFERENCE -> SizeOf.get(WriteArrayReferenceStruct.class);
+        };
     }
 }
