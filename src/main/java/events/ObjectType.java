@@ -1,22 +1,9 @@
 package events;
 
-/// Describes the type of an array
-///
-/// OBJECT: Any non-primitive, non-String object
-///
-/// INT: Primitive `int`
-///
-/// LONG: Primitive `long`
-///
-/// FLOAT: Primitive `float`
-///
-/// DOUBLE: Primitive `double`
+/// Describes if an item is a plain object or an array
 public enum ObjectType {
     OBJECT(0),
-    INT(1),
-    LONG(2),
-    FLOAT(3),
-    DOUBLE(4);
+    ARRAY(1);
 
     private final int id;
 
