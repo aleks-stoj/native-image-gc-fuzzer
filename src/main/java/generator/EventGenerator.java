@@ -85,8 +85,8 @@ public class EventGenerator {
                 .filter(id -> allocatedObjects.get(id).references().length > 0)
                 .toList();
 
-        if(sources.isEmpty()) { // no sources --> generate new object
-            return generateAllocatedObject();
+        if(sources.isEmpty()) { // no sources --> generate new array
+            return generateAllocatedArray();
         }
 
         int sourceId = sources.get(random.nextInt(sources.size()));
