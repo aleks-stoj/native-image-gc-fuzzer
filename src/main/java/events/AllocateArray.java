@@ -3,7 +3,7 @@ package events;
 import java.io.DataOutput;
 import java.io.IOException;
 
-public record AllocateArray(int objectId, ArrayType type, int arrayLength) implements GCEvent {
+public record AllocateArray(int objectId, ObjectType type, int arrayLength) implements GCEvent {
     @Override
     public int eventId() {
         return Event.ALLOCATE_ARRAY.ordinal();
