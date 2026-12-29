@@ -1,13 +1,12 @@
 package nativeevents;
 
-import org.graalvm.nativeimage.c.struct.RawField;
-import org.graalvm.nativeimage.c.struct.RawStructure;
+import org.graalvm.nativeimage.c.CContext;
+import org.graalvm.nativeimage.c.struct.CField;
+import org.graalvm.nativeimage.c.struct.CStruct;
 
-@RawStructure
+@CContext(EventHeader.class)
+@CStruct("allocate_object_event")
 public interface AllocateObjectStruct extends GCEventStruct {
-    @RawField
+    @CField("object_id")
     int getObjectId();
-
-    @RawField
-    void setObjectId(int objectId);
 }

@@ -1,7 +1,9 @@
 package nativeevents;
 
-import org.graalvm.nativeimage.c.struct.RawStructure;
+import org.graalvm.nativeimage.c.CContext;
+import org.graalvm.nativeimage.c.struct.CStruct;
 
-@RawStructure
+@CContext(EventHeader.class)
+@CStruct("collect_event")
 public interface CollectStruct extends GCEventStruct {
 }
