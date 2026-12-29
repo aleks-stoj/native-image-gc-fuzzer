@@ -60,15 +60,15 @@ public class EventDeserializer {
             switch (event) {
                 case ALLOCATE_OBJECT -> {
                     AllocateObjectStruct allocateObject = (AllocateObjectStruct) memory.add(offset);
-                    System.out.println("AllocateObject[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
+                    System.out.println("AllocateObject[objectId=" + decodeEventField(allocateObject.getObjectId()) + "]");
                     offset += getSizeOf(event);
                 }
 
                 case ALLOCATE_ARRAY -> {
                     AllocateArrayStruct allocateArray = (AllocateArrayStruct) memory.add(offset);
-                    System.out.println("AllocateArray[objectId=" + decodeEventField(memory.readInt(offset + 4))
-                            + ", arrayType=" + decodeArrayType(decodeEventField(memory.readInt(offset + 8)))
-                            + ", arrayLength=" + decodeEventField(memory.readInt(offset + 12)) + "]");
+                    System.out.println("AllocateArray[objectId=" + decodeEventField(allocateArray.getObjectId())
+                            + ", elementType=" + decodeArrayType(decodeEventField(allocateArray.getElementType()))
+                            + ", arrayLength=" + decodeEventField(allocateArray.getArrayLength()) + "]");
                     offset += getSizeOf(event);
                 }
 
@@ -79,29 +79,29 @@ public class EventDeserializer {
 
                 case ADD_GC_ROOT -> {
                     AddGCRootStruct addGCRoot = (AddGCRootStruct) memory.add(offset);
-                    System.out.println("AddGCRoot[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
+                    System.out.println("AddGCRoot[objectId=" + decodeEventField(addGCRoot.getObjectId()) + "]");
                     offset += getSizeOf(event);
                 }
 
                 case REMOVE_GC_ROOT -> {
                     RemoveGCRootStruct removeGCRoot = (RemoveGCRootStruct) memory.add(offset);
-                    System.out.println("RemoveGCRoot[objectId=" + decodeEventField(memory.readInt(offset + 4)) + "]");
+                    System.out.println("RemoveGCRoot[objectId=" + decodeEventField(removeGCRoot.getObjectId()) + "]");
                     offset += getSizeOf(event);
                 }
 
                 case WRITE_FIELD_REFERENCE -> {
                     WriteFieldReferenceStruct writeFieldReference = (WriteFieldReferenceStruct) memory.add(offset);
-                    System.out.println("WriteFieldReference[sourceId=" + decodeEventField(memory.readInt(offset + 4)) +
-                            ", fieldIndex=" + decodeEventField(memory.readInt(offset + 8)) +
-                            ", targetId=" + decodeEventField(memory.readInt(offset + 12)) + "]");
+                    System.out.println("WriteFieldReference[sourceId=" + decodeEventField(writeFieldReference.getSourceId()) +
+                            ", fieldIndex=" + decodeEventField(writeFieldReference.getFieldIndex()) +
+                            ", targetId=" + decodeEventField(writeFieldReference.getTargetId()) + "]");
                     offset += getSizeOf(event);
                 }
 
                 case WRITE_ARRAY_REFERENCE -> {
                     WriteArrayReferenceStruct writeArrayReference = (WriteArrayReferenceStruct) memory.add(offset);
-                    System.out.println("WriteArrayReference[arrayId=" + decodeEventField(memory.readInt(offset + 4)) +
-                            ", arrayIndex=" + decodeEventField(memory.readInt(offset + 8)) +
-                            ", targetId=" + decodeEventField(memory.readInt(offset + 12)) + "]");
+                    System.out.println("WriteArrayReference[arrayId=" + decodeEventField(writeArrayReference.getArrayId()) +
+                            ", arrayIndex=" + decodeEventField(writeArrayReference.getArrayIndex()) +
+                            ", targetId=" + decodeEventField(writeArrayReference.getTargetId()) + "]");
                     offset += getSizeOf(event);
                 }
 
