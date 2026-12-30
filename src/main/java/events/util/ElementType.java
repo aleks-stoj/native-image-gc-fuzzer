@@ -1,4 +1,4 @@
-package events;
+package events.util;
 
 /// Describes the type of an array
 ///
@@ -24,7 +24,7 @@ public enum ElementType {
 
     private final int id;
 
-    private ElementType(int id) {
+    ElementType(int id) {
         this.id = id;
     }
 

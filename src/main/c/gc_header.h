@@ -20,6 +20,7 @@ typedef struct {
 
 typedef struct {
     gc_native_event base;
+    int32_t generation;
 } collect_event;
 
 typedef struct {

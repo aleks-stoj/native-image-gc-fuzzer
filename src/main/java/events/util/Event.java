@@ -1,4 +1,4 @@
-package events;
+package events.util;
 
 public enum Event {
     ALLOCATE_OBJECT,

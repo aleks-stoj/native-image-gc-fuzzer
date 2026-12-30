@@ -1,6 +1,9 @@
 package generator;
 
 import events.*;
+import events.util.ElementType;
+import events.util.GCGeneration;
+import events.util.ObjectType;
 
 import java.util.*;
 
@@ -38,7 +41,7 @@ public class EventGenerator {
             case 1 -> generateAllocatedArray();
             case 2 -> generateWriteFieldReference();
             case 3 -> generateWriteArrayReference();
-            case 4 -> new Collect();
+            case 4 -> generateCollect();
             case 5 -> generateAddGCRoot();
             case 6 -> generateRemoveGCRoot();
             default -> throw new IllegalStateException();
@@ -96,6 +99,11 @@ public class EventGenerator {
         allocatedObjects.get(sourceId).references()[arrayIndex] = targetId;
 
         return new WriteArrayReference(sourceId, arrayIndex, targetId);
+    }
+
+    private GCEvent generateCollect() {
+        GCGeneration generation = GCGeneration.values()[random.nextInt(GCGeneration.values().length)];
+        return new Collect(generation);
     }
 
     private GCEvent generateAddGCRoot() {

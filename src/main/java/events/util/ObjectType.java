@@ -1,4 +1,4 @@
-package events;
+package events.util;
 
 /// Describes if an item is a plain object or an array
 public enum ObjectType {
@@ -7,7 +7,7 @@ public enum ObjectType {
 
     private final int id;
 
-    private ObjectType(int id) {
+    ObjectType(int id) {
         this.id = id;
     }
 
