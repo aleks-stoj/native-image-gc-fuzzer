@@ -1,14 +1,13 @@
 package nativeevents;
 
-import org.graalvm.nativeimage.c.struct.RawField;
-import org.graalvm.nativeimage.c.struct.RawStructure;
+import org.graalvm.nativeimage.c.CContext;
+import org.graalvm.nativeimage.c.struct.CField;
+import org.graalvm.nativeimage.c.struct.CStruct;
 import org.graalvm.word.PointerBase;
 
-@RawStructure
+@CContext(EventHeader.class)
+@CStruct("gc_native_event")
 public interface GCEventStruct extends PointerBase {
-    @RawField
+    @CField("event_id")
     int getEventId();
-
-    @RawField
-    void setEventId(int eventId);
 }

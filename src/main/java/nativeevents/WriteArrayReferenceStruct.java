@@ -1,25 +1,18 @@
 package nativeevents;
 
-import org.graalvm.nativeimage.c.struct.RawField;
-import org.graalvm.nativeimage.c.struct.RawStructure;
+import org.graalvm.nativeimage.c.CContext;
+import org.graalvm.nativeimage.c.struct.CField;
+import org.graalvm.nativeimage.c.struct.CStruct;
 
-@RawStructure
+@CContext(EventHeader.class)
+@CStruct("write_array_reference")
 public interface WriteArrayReferenceStruct extends GCEventStruct {
-    @RawField
+    @CField("array_id")
     int getArrayId();
 
-    @RawField
+    @CField("array_index")
     int getArrayIndex();
 
-    @RawField
+    @CField("target_id")
     int getTargetId();
-
-    @RawField
-    void setArrayId(int arrayId);
-
-    @RawField
-    void setArrayIndex(int arrayIndex);
-
-    @RawField
-    void setTargetId(int targetId);
 }
