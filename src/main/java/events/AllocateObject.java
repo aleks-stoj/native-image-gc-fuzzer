@@ -1,5 +1,7 @@
 package events;
 
+import events.util.Event;
+
 import java.io.DataOutput;
 import java.io.IOException;
 

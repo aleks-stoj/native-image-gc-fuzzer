@@ -1,7 +1,7 @@
 package generator;
 
-import events.ElementType;
-import events.ObjectType;
+import events.util.ElementType;
+import events.util.ObjectType;
 
 /// A model representation of an object on the heap
 /// @param objectType Describes if this is a plain object or an array

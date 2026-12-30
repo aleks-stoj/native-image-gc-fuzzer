@@ -1,9 +1,10 @@
 package serialization;
 
 import com.oracle.svm.core.os.RawFileOperationSupport;
-import events.ElementType;
-import events.Event;
-import events.ObjectType;
+import events.util.ElementType;
+import events.util.Event;
+import events.util.GCGeneration;
+import events.util.ObjectType;
 import nativeevents.*;
 import org.graalvm.nativeimage.UnmanagedMemory;
 import org.graalvm.nativeimage.c.struct.SizeOf;
@@ -73,7 +74,8 @@ public class EventDeserializer {
                 }
 
                 case COLLECT -> {
-                    System.out.println("Collect[]");
+                    CollectStruct collect = (CollectStruct) memory.add(offset);
+                    System.out.println("Collect[generation=" + decodeGeneration(collect.getGenerationId()) + "]");
                     offset += getSizeOf(event);
                 }
 
@@ -131,6 +133,16 @@ public class EventDeserializer {
         return ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN
                 ? Integer.reverseBytes(eventField)
                 : eventField;
+    }
+
+    /// Reverses bytes if endianness necessitates it
+    private String decodeGeneration(int generationId) {
+        generationId = decodeEventField(generationId);
+        GCGeneration generation = GCGeneration.values()[generationId];
+        return switch (generation) {
+            case GCGeneration.YOUNG_GEN -> "Young Generation";
+            case GCGeneration.OLD_GEN -> "Old Generation";
+        };
     }
 
     /// Returns size of Event RawStruct
