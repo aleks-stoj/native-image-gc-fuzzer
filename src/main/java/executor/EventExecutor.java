@@ -2,34 +2,44 @@ package executor;
 
 import events.*;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class EventExecutor {
-    Map<Integer, Object> allocatedObjects = new HashMap<>();
-    List<Integer> roots = new ArrayList<>();
+    static Object[] gcRoots = new Object[1024];
+    static final Map<Integer, Object> allocatedObjects = new HashMap<>();
 
-    public void executeEvent(GCEvent event) {
+    public void handleEvent(GCEvent event) {
         switch (event) {
-            case AllocateObject(int id) -> registerEvent(id, new GCObject());
-            case AllocateArray(int id, ElementType type, int length) -> {
-                Object array = generateArray(type, length);
-                registerEvent(id, array);
+            case AllocateObject object -> allocate(object.objectId(), new GCObject());
+            case AllocateArray object -> {
+                Object array = generateArray(object.elementType(), object.arrayLength());
+                allocate(object.objectId(), array);
             }
             case Collect() -> System.gc();
-            case AddGCRoot(int id) -> allocatedObjects.put(id, new GCObject());
-            case RemoveGCRoot(int id) -> allocatedObjects.remove(id);
-            case WriteFieldReference(int sourceId, int fieldIndex, int targetId) -> allocatedObjects.put(sourceId, new GCObject());
-            case WriteArrayReference(int arrayId, int arrayIndex, int targetId) -> allocatedObjects.put(arrayId, new GCObject());
+            case AddGCRoot object -> setRoot(object.objectId(), allocatedObjects.get(object.objectId()));
+            case RemoveGCRoot object -> removeRoot(object.objectId());
+            case WriteFieldReference object -> {
+                ((GCObject) allocatedObjects.get(object.sourceId())).fields[object.fieldIndex()] = allocatedObjects.get(object.targetId());
+            }
+            case WriteArrayReference object -> {
+                ((Object[]) allocatedObjects.get(object.arrayId()))[object.arrayIndex()] = allocatedObjects.get(object.targetId());
+            }
             default -> throw new IllegalStateException("Unexpected value: " + event);
         }
     }
 
-    private void registerEvent(int id, Object object) {
+    private void allocate(int id, Object object) {
         allocatedObjects.put(id, object);
-        roots.add(id);
+        setRoot(id, object);
+    }
+
+    private void setRoot(int id, Object object) {
+        gcRoots[id] = object;
+    }
+
+    private void removeRoot(int id) {
+        gcRoots[id] = null;
     }
 
     /// Generates a new array of given type and length
