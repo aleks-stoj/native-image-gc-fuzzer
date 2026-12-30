@@ -16,7 +16,7 @@ import java.nio.ByteOrder;
 
 public class EventDeserializer {
     public void deserializeEvents(String filename) throws IOException {
-        RawFileOperationSupport rawFileOperationSupport = RawFileOperationSupport.littleEndian();
+        RawFileOperationSupport rawFileOperationSupport = RawFileOperationSupport.bigEndian();
         RawFileOperationSupport.RawFileDescriptor rawFileDescriptor = rawFileOperationSupport.open(filename, RawFileOperationSupport.FileAccessMode.READ);
 
         if(!rawFileOperationSupport.isValid(rawFileDescriptor)) {
@@ -145,9 +145,9 @@ public class EventDeserializer {
         };
     }
 
-    /// Returns size of Event RawStruct
+    /// Returns size of Event Struct
     /// @param event Garbage Collector event
-    /// @return Size of Event RawStruct in Native Image
+    /// @return Size of Event Struct in Native Image
     private int getSizeOf(Event event) {
         return switch (event) {
             case ALLOCATE_OBJECT -> SizeOf.get(AllocateObjectStruct.class);

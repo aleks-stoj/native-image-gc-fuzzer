@@ -49,14 +49,16 @@ public class EventGenerator {
     }
 
     private GCEvent generateAllocatedObject() {
-        int id = addRootObject(new ModelHeapObject(ObjectType.OBJECT, null, new Integer[MAX_OBJECT_FIELDS]));
+        ModelHeapObject heapObject = new ModelHeapObject(ObjectType.OBJECT, null, new Integer[MAX_OBJECT_FIELDS]);
+        int id = addObjectToHeap(heapObject);
         return new AllocateObject(id);
     }
 
     private GCEvent generateAllocatedArray() {
         int arrayLength = random.nextInt(MAX_ARRAY_LENGTH + 1);
         ElementType elementType = ElementType.values()[random.nextInt(ElementType.values().length)];
-        int id = addRootObject(new ModelHeapObject(ObjectType.ARRAY, elementType, new Integer[arrayLength]));
+        ModelHeapObject heapObject = new ModelHeapObject(ObjectType.ARRAY, elementType, new Integer[arrayLength]);
+        int id = addRootObject(heapObject);
         return new AllocateArray(id, elementType, arrayLength);
     }
 
@@ -107,7 +109,7 @@ public class EventGenerator {
     }
 
     private GCEvent generateAddGCRoot() {
-        List<Integer> candidates = getReachableIds().stream()
+        List<Integer> candidates = allocatedObjects.keySet().stream()
                 .filter(id -> !roots.contains(id))
                 .toList();
 
@@ -130,13 +132,21 @@ public class EventGenerator {
         return new RemoveGCRoot(id);
     }
 
-    // TODO: Is separating object allocation and root generation a worthwhile goal?
-    /// Adds objects to model heap.
-    /// Important for roots and reachability.
+
+    /// Add object to model heap
+    /// @param object Object to be added to model heap
     /// @return Object id
-    private int addRootObject(ModelHeapObject object) {
+    private int addObjectToHeap(ModelHeapObject object) {
         int id = nextObjectId++;
         allocatedObjects.put(id, object);
+        return id;
+    }
+
+    /// Add objects to roots
+    /// @param object Object to be added to roots
+    /// @return Object id
+    private int addRootObject(ModelHeapObject object) {
+        int id = addObjectToHeap(object); // To be a root, the object also has to be on the heap
         roots.add(id);
         return id;
     }
