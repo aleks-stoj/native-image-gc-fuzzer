@@ -1,6 +1,7 @@
 package executor;
 
 import events.*;
+import events.util.ElementType;
 
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
@@ -18,7 +19,7 @@ public class EventExecutor {
                 Object array = generateArray(object.elementType(), object.arrayLength());
                 allocate(object.objectId(), array);
             }
-            case Collect _ -> System.gc();
+            case Collect object -> System.gc();
             case AddGCRoot object -> setRoot(object.objectId(), allocatedObjects.get(object.objectId()));
             case RemoveGCRoot object -> removeRoot(object.objectId());
             case WriteFieldReference object -> {
